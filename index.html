@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Small Question</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3EC;
+    --card:#FFFDFB;
+    --wine:#7A1F2B;
+    --wine-deep:#5A1621;
+    --blush:#F4C9CE;
+    --gold:#C79A4B;
+    --ink:#3A2622;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 15% 10%, #F9DEE1 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #F3DCC2 0%, transparent 50%),
+      var(--cream);
+    font-family:'Work Sans', sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* ambient drifting petals */
+  .petal{
+    position:fixed;
+    top:-40px;
+    font-size:18px;
+    opacity:.5;
+    pointer-events:none;
+    animation:fall linear infinite;
+    z-index:1;
+  }
+  @keyframes fall{
+    to{ transform: translateY(110vh) rotate(360deg); }
+  }
+
+  .stage{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:460px;
+    margin:24px;
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:28px;
+    padding:44px 36px 40px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.6) inset,
+      0 30px 60px -20px rgba(90,22,33,.35);
+    border:1px solid rgba(122,31,43,.08);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    animation:riseIn .7s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(22px) scale(.98);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+
+  .eyebrow{
+    font-size:11.5px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+    margin-bottom:14px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(32px, 7vw, 42px);
+    line-height:1.08;
+    margin:0 0 14px;
+    color:var(--wine-deep);
+  }
+
+  .sub{
+    font-size:14.5px;
+    color:#8a6a63;
+    line-height:1.5;
+    margin:0 0 30px;
+  }
+
+  .stamp{
+    width:96px;
+    height:96px;
+    margin:0 auto 24px;
+    border-radius:50%;
+    background:var(--blush);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:42px;
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.06); }
+  }
+
+  .btn-row{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    align-items:center;
+    margin-top:8px;
+    min-height:56px;
+  }
+
+  button{
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    border:none;
+    cursor:pointer;
+    border-radius:999px;
+    transition:transform .18s ease, box-shadow .18s ease, background .2s ease, font-size .2s ease, padding .2s ease;
+  }
+
+  #yesBtn{
+    background:var(--wine);
+    color:#fff;
+    padding:15px 26px;
+    font-size:15.5px;
+    box-shadow:0 10px 24px -8px rgba(122,31,43,.55);
+  }
+  #yesBtn:hover{ transform:translateY(-2px); box-shadow:0 14px 28px -8px rgba(122,31,43,.6); }
+  #yesBtn:active{ transform:translateY(0); }
+
+  #noBtn{
+    background:transparent;
+    color:#9c7a72;
+    border:1px solid #e7d3cd;
+    padding:15px 22px;
+    font-size:14.5px;
+    position:relative;
+    white-space:nowrap;
+  }
+  #noBtn.dodging{
+    position:absolute;
+    z-index:5;
+    background:#fff;
+    color:var(--wine-deep);
+    border:1.5px solid var(--wine);
+    box-shadow:0 8px 20px -6px rgba(122,31,43,.35);
+  }
+
+  .hint{
+    margin-top:22px;
+    font-size:12.5px;
+    color:#b79a92;
+    min-height:16px;
+    transition:opacity .3s ease;
+  }
+
+  /* ---- success screen ---- */
+  #success{ display:none; }
+
+  .success-badge{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:13px;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+
+  .plan{
+    text-align:left;
+    background:linear-gradient(180deg, #FBF0EA, #FBF3EC);
+    border:1px solid #EFD9CE;
+    border-radius:18px;
+    padding:18px 20px;
+    margin:22px 0 24px;
+  }
+  .plan-row{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:9px 0;
+    font-size:14px;
+  }
+  .plan-row + .plan-row{ border-top:1px dashed #E6CFC4; }
+  .plan-row .emoji{ font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+  .plan-row .label{ color:#a5847b; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:2px; }
+  .plan-row .value{ font-weight:600; color:var(--ink); }
+
+  .pickup{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:17px;
+    color:var(--wine-deep);
+    margin:0 0 6px;
+  }
+  .postscript{
+    font-size:13px;
+    color:#a5847b;
+    margin:0 0 26px;
+  }
+
+  #confetti-canvas{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:40;
+  }
+
+  .footer-note{
+    margin-top:18px;
+    font-size:11px;
+    color:#c9b3ab;
+    letter-spacing:.04em;
+  }
+
+  @media (max-width:420px){
+    .card{ padding:36px 22px 32px; }
+    #noBtn.dodging{ font-size:12.5px; padding:12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="stage">
+
+  <!-- QUESTION SCREEN -->
+  <div class="card" id="question">
+    <div class="eyebrow">A Small Question</div>
+    <div class="stamp">🐈</div>
+    <h1>Will you go on<br>a date with me?</h1>
+    <p class="sub" id="subtext">Take your time. There is really only one correct answer here.</p>
+
+    <div class="btn-row">
+      <button id="yesBtn" onclick="sayYes()">💛 Yes, I'd love to</button>
+      <button id="noBtn" onclick="dodge()" onmouseenter="dodge()" ontouchstart="dodgeTouch(event)">Try again</button>
+    </div>
+
+    <p class="hint" id="hint">psst — the other button doesn't really work</p>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="card" id="success">
+    <div class="success-badge">✦ as predicted ✦</div>
+    <h1>It's a date! 🌹</h1>
+
+    <div class="plan">
+      <div class="plan-row">
+        <span class="emoji">📅</span>
+        <div><span class="label">Date</span><span class="value" id="planDate">Tomorrow</span></div>
+      </div>
+      <div class="plan-row">
+        <span class="emoji">⏰</span>
+        <div><span class="label">Pickup</span><span class="value">7:15 AM</span></div>
+      </div>
+      <div class="plan-row">
+        <span class="emoji">🤫</span>
+        <div><span class="label">Plans</span><span class="value">A surprise — just trust me</span></div>
+      </div>
+    </div>
+
+    <p class="pickup">🌷🌹🌻 for you, always</p>
+    <p class="postscript">Can't wait to see you ✦</p>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button id="yesBtn" onclick="restart()" style="background:transparent;color:#9c7a72;border:1px solid #e7d3cd;box-shadow:none;">← back</button>
+    </div>
+    <p class="footer-note">no take-backs though</p>
+  </div>
+
+</div>
+
+<script>
+/* ---------- petals ---------- */
+const petals = ['🌸','💌','✨','🌷'];
+for(let i=0;i<16;i++){
+  const p = document.createElement('div');
+  p.className='petal';
+  p.textContent = petals[Math.floor(Math.random()*petals.length)];
+  p.style.left = Math.random()*100+'vw';
+  p.style.fontSize = (12+Math.random()*14)+'px';
+  p.style.animationDuration = (9+Math.random()*10)+'s';
+  p.style.animationDelay = (Math.random()*10)+'s';
+  document.body.appendChild(p);
+}
+
+/* ---------- dodging "no" logic ---------- */
+const noBtn = document.getElementById('noBtn');
+const hint = document.getElementById('hint');
+const subtext = document.getElementById('subtext');
+let dodgeCount = 0;
+
+const stages = [
+  { label:"Try again", hint:"psst — the other button doesn't really work" },
+  { label:"Are you sure?", hint:"reconsider!" },
+  { label:"Really??", hint:"the cat is getting anxious" },
+  { label:"Think carefully.", hint:"this is your last off-ramp" },
+  { label:"Last chance!", hint:"okay this is truly it" },
+];
+
+function rectsOverlap(a, b, buffer){
+  return !(
+    a.right + buffer < b.left ||
+    a.left - buffer > b.right ||
+    a.bottom + buffer < b.top ||
+    a.top - buffer > b.bottom
+  );
+}
+
+function moveToRandomSpot(){
+  const card = document.getElementById('question');
+  const cardRect = card.getBoundingClientRect();
+  const yesRect = yesBtn.getBoundingClientRect();
+  const btnW = noBtn.offsetWidth || 120;
+  const btnH = noBtn.offsetHeight || 44;
+  const pad = 22;
+
+  // yes-button position relative to the card
+  const yesRel = {
+    left: yesRect.left - cardRect.left,
+    right: yesRect.right - cardRect.left,
+    top: yesRect.top - cardRect.top,
+    bottom: yesRect.bottom - cardRect.top
+  };
+
+  // stay in a tight band right around where the buttons already live
+  const bandTop = Math.max(pad, yesRel.top - 20);
+  const bandBottom = Math.min(cardRect.height - btnH - pad, yesRel.bottom + 20);
+  const minX = pad;
+  const maxX = Math.max(pad, cardRect.width - btnW - pad);
+
+  let x, y, candidate, tries = 0;
+  do{
+    x = minX + Math.random() * Math.max(maxX - minX, 1);
+    y = bandTop + Math.random() * Math.max(bandBottom - bandTop, 1);
+    candidate = { left:x, right:x+btnW, top:y, bottom:y+btnH };
+    tries++;
+  } while (rectsOverlap(candidate, yesRel, 10) && tries < 12);
+
+  noBtn.classList.add('dodging');
+  noBtn.style.left = x+'px';
+  noBtn.style.top = y+'px';
+}
+
+function dodge(){
+  if(dodgeCount >= stages.length){
+    vanish();
+    return;
+  }
+  const s = stages[dodgeCount];
+  noBtn.textContent = s.label;
+  hint.textContent = s.hint;
+  dodgeCount++;
+  moveToRandomSpot();
+}
+
+function dodgeTouch(e){
+  e.preventDefault();
+  dodge();
+}
+
+function vanish(){
+  noBtn.style.transition = 'opacity .4s ease, transform .4s ease';
+  noBtn.style.opacity = '0';
+  noBtn.style.transform = 'scale(.4) rotate(20deg)';
+  hint.textContent = "there is, in fact, no option. it's a yes 😌";
+  subtext.textContent = "See? I told you there was only one right answer.";
+  setTimeout(()=>{ noBtn.style.display='none'; }, 400);
+}
+
+/* ---------- transition + confetti ---------- */
+function sayYes(){
+  document.getElementById('question').style.display='none';
+  document.getElementById('success').style.display='block';
+  burstConfetti();
+}
+function restart(){
+  document.getElementById('success').style.display='none';
+  document.getElementById('question').style.display='block';
+  noBtn.style.display='inline-block';
+  noBtn.style.opacity='1';
+  noBtn.style.transform='none';
+  noBtn.classList.remove('dodging');
+  noBtn.textContent='Try again';
+  hint.textContent="psst — the other button doesn't really work";
+  subtext.textContent="Take your time. There is really only one correct answer here.";
+  dodgeCount = 0;
+}
+
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+function burstConfetti(){
+  const colors = ['#7A1F2B','#C79A4B','#F4C9CE','#E88C9A','#F3DCC2'];
+  const pieces = Array.from({length:140}).map(()=>({
+    x: canvas.width/2 + (Math.random()-0.5)*120,
+    y: canvas.height*0.25,
+    vx: (Math.random()-0.5)*10,
+    vy: -Math.random()*10-4,
+    size: 4+Math.random()*6,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    rot: Math.random()*360,
+    vr: (Math.random()-0.5)*14,
+    shape: Math.random()>0.5?'rect':'circle'
+  }));
+  let frame = 0;
+  const maxFrames = 160;
+  function tick(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.vy += 0.28;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      if(p.shape==='rect'){
+        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0,0,p.size/2,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+    frame++;
+    if(frame < maxFrames){
+      requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+  }
+  tick();
+}
+</script>
+</body>
+</html>
